@@ -14,7 +14,7 @@ const Footer = () => {
   ]
 
   return (
-    <footer className="bg-primary text-white">
+    <footer className="on-inverse bg-primary text-white">
       <div className="section-padding">
         <div className="container-custom">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
@@ -102,7 +102,7 @@ const Footer = () => {
                 href="https://silqapps.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-accent_2 hover:text-accent/80 transition-colors duration-300"
+                className="text-highlight hover:text-accent/80 transition-colors duration-300"
               >
                 SilqApps
               </a>

@@ -27,7 +27,7 @@ const Navbar = () => {
   }, [])
 
   return (
-    <nav className={`absolute top-0 left-0 w-full z-50 ${isOpen ? 'bg-white' : 'bg-transparent'} md:bg-transparent transition-colors duration-300`}>
+    <nav className={`absolute top-0 left-0 w-full z-50 ${isOpen ? 'bg-white' : 'on-inverse bg-transparent'} md:bg-transparent transition-colors duration-300`}>
       <div className="container-custom">
         <div className="flex justify-between items-center py-4">
           {/* Logo */}

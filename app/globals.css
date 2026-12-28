@@ -1,14 +1,91 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
-@config "../tailwind.config.js";
+
+@theme {
+  --font-sans: var(--font-poppins), sans-serif;
+
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f9fafb;
+  --color-surface: #ffffff;
+  --color-surface-inverse: #102c57;
+  --color-surface-inverse-raised: #284168;
+
+  --color-border: #e5e7eb;
+  --color-border-strong: #6a7282;
+  --color-border-inverse: #284168;
+
+  --color-text: #101828;
+  --color-text-muted: #4a5565;
+  --color-text-placeholder: #6a7282;
+  --color-text-inverse: #ffffff;
+  --color-text-inverse-muted: #d9e2ef;
+
+  --color-primary: #102c57;
+  --color-primary-hover: #0b1f3f;
+  --color-primary-subtle: #eaf0f8;
+  --color-accent: #a82419;
+  --color-accent-hover: #8b1c13;
+  --color-accent-active: #6f160f;
+  --color-highlight: #ff9a52;
+
+  --color-focus-ring: #102c57;
+  --color-focus-ring-inverse: #ffffff;
+
+  --color-success: #016630;
+  --color-success-bg: #dcfce7;
+  --color-warning: #973c00;
+  --color-warning-bg: #fef3c6;
+  --color-danger: #9f0712;
+  --color-danger-bg: #ffe2e2;
+  --color-info: #1c4a86;
+  --color-info-bg: #eaf0f8;
+
+  --text-sm--line-height: 1.625;
+  --text-base--line-height: 1.625;
+  --text-lg--line-height: 1.5;
+  --text-xl--line-height: 1.4;
+  --text-2xl--line-height: 1.33;
+  --text-2xl--letter-spacing: -0.01em;
+  --text-4xl--line-height: 1.15;
+  --text-4xl--letter-spacing: -0.02em;
+  --text-5xl--line-height: 1.1;
+  --text-5xl--letter-spacing: -0.02em;
+  --text-display: 4rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.02em;
+
+  --shadow-raised: 0 1px 4px 0 rgb(16 44 87 / 0.2);
+
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
-
   body {
-    font-family: 'Poppins', sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  .on-inverse :focus-visible {
+    outline-color: var(--color-focus-ring-inverse);
+  }
+  ::placeholder {
+    color: var(--color-text-placeholder);
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
@@ -35,5 +112,17 @@
 
   .text-gradient {
     @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
+  }
+
+  .hero-overlay { background: rgb(16 44 87 / 0.8); }
+  @media (width >= 64rem) {
+    .hero-overlay {
+      background: linear-gradient(
+        to right,
+        rgb(16 44 87 / 0.9) 0%,
+        rgb(16 44 87 / 0.8) 60%,
+        rgb(16 44 87 / 0.35) 100%
+      );
+    }
   }
 }

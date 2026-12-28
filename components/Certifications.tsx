@@ -45,24 +45,24 @@ const Certifications = () => {
 
   const features = [
     {
-      icon: <BookOpen className="w-8 h-8 text-accent_2" />,
+      icon: <BookOpen className="w-8 h-8 text-highlight" />,
       title: "Presencial",
       description: "Capacitaciones en nuestras instalaciones"
     },
     {
-      icon: <Users className="w-8 h-8 text-accent_2" />,
+      icon: <Users className="w-8 h-8 text-highlight" />,
       title: "In Situ",
       description: "Entrenamiento en sus instalaciones"
     },
     {
-      icon: <Award className="w-8 h-8 text-accent_2" />,
+      icon: <Award className="w-8 h-8 text-highlight" />,
       title: "En Línea",
       description: "Cursos virtuales interactivos"
     }
   ]
 
   return (
-    <section id="certifications" className="section-padding bg-primary text-white">
+    <section id="certifications" className="on-inverse section-padding bg-primary text-white">
       <div className="container-custom">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -71,7 +71,7 @@ const Certifications = () => {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <h3 className="text-accent_2 font-semibold text-lg mb-4">
+          <h3 className="text-highlight font-semibold text-lg mb-4">
             Nuestras Capacitaciones
           </h3>
           <h2 className="text-4xl md:text-5xl font-bold mb-6">
@@ -113,7 +113,7 @@ const Certifications = () => {
               viewport={{ once: true }}
               className="bg-white/10 backdrop-blur-sm rounded-xl p-6 hover:bg-white/20 transition-all duration-300"
             >
-              <h4 className="text-lg font-bold text-accent_2 mb-3">
+              <h4 className="text-lg font-bold text-highlight mb-3">
                 {cert.title}
               </h4>
               <p className="text-white/90 text-sm leading-relaxed">
