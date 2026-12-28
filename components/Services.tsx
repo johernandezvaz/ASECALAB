@@ -18,7 +18,8 @@ type Service = {
   background: string
 }
 
-const services: Service[] = [
+// También alimenta los datos estructurados (StructuredData.tsx)
+export const services: Service[] = [
   {
     id: 'materiales',
     title: 'Materiales',

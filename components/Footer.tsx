@@ -1,5 +1,6 @@
 import { Facebook } from 'lucide-react'
 import Image from 'next/image'
+import { facebookUrl } from '../lib/site'
 import Reveal from './Reveal'
 import IconButton from './ui/IconButton'
 
@@ -30,7 +31,7 @@ const Footer = () => {
                 Si estás interesado en realizar tus pruebas mecánicas o capacitarte, ponte en contacto con nosotros.
               </p>
               <IconButton
-                href="https://www.facebook.com/profile.php?id=100068220014623"
+                href={facebookUrl}
                 target="_blank"
                 icon={Facebook}
                 label="Facebook"

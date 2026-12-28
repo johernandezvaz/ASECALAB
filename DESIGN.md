@@ -2,7 +2,7 @@
 
 Fuente de verdad de la UI.
 
-> **Estado:** este documento define el **objetivo**. Las fases 1 a 4 de la [sección 9.4](#94-orden-de-trabajo) están aplicadas: tokens, componentes base y todas las secciones. El catálogo de Services usa pestañas con texto real desde la 2.1.0. Falta la revisión final (fase 5). El detalle está en la [sección 8](#8-auditoría-y-deuda-actual) y cómo migrarlo, en la [sección 9](#9-mapeo-de-migración). Si el código y este archivo difieren, manda este archivo.
+> **Estado:** este documento define el **objetivo**. Las fases 1 a 4 de la [sección 9.4](#94-orden-de-trabajo) están aplicadas: tokens, componentes base y todas las secciones. El catálogo de Services usa pestañas con texto real desde la 2.1.0. También está aplicada la fase 6 (SEO e imagen para compartir). Falta la revisión final (fase 5). El detalle está en la [sección 8](#8-auditoría-y-deuda-actual) y cómo migrarlo, en la [sección 9](#9-mapeo-de-migración). Si el código y este archivo difieren, manda este archivo.
 
 ## 1. Resumen
 
@@ -120,7 +120,7 @@ Reglas de color:
 | Uso | Valor |
 |---|---|
 | Foto del hero, antes de `lg` | `#102c57` al 80 %, uniforme |
-| Foto del hero, desde `lg` | Degradado de izquierda a derecha de `#102c57`: 90 % en 0, 80 % en 60 %, 35 % en 100 % |
+| Foto del hero desde `lg`, e imagen para compartir | Degradado de izquierda a derecha de `#102c57`: 90 % en 0, 80 % en 60 %, 35 % en 100 % |
 
 - El texto del hero ocupa como máximo el 60 % izquierdo del marco. Fuera de esa zona el overlay baja y la foto se ve.
 - Debajo de texto, el overlay nunca baja del 80 %.
@@ -621,12 +621,16 @@ Notas:
 - **framer-motion:** el bloque CSS no lo cubre. Envuelve la página en `<MotionConfig reducedMotion="user">` desde un componente cliente.
 - **Componentes base:** viven en `components/ui/` (`Button`, `IconButton`, `Field`, `Card`, `PhotoFrame`, `SectionHeading`, `Alert`, `Tabs`). Sustituyen a `.btn-primary`, `.btn-secondary` y `.card`. Se conservan `.container-custom` y `.section-padding`.
 - **EmailJS:** el formulario lee `NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID` y `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY`. En local van en `.env.local` (`.env.example` es la plantilla). En producción se definen en el hosting antes del build, porque Next las incluye al compilar.
+- **SEO:** dominio, título, descripción e imagen para compartir se definen una sola vez, en `lib/site.ts`. De ahí los leen los metadatos (`app/layout.tsx`), `app/robots.ts`, `app/sitemap.ts` y los datos estructurados.
+- **Datos estructurados:** `components/StructuredData.tsx` publica un JSON-LD `Organization` con los servicios del arreglo de `Services.tsx`. Solo lleva datos que ya están en el sitio. No se agrega dirección, teléfono, correo, horario ni reseñas sin que existan, ni se dice que el laboratorio está acreditado o certificado: las normas de Certifications son temas de capacitación.
+- **Imagen para compartir:** `public/og-aseca.jpg` (1200×630, menos de 300 KB) se genera con `node scripts/og-image.mjs`. Si cambian la foto, el `h1` o el subtítulo del hero, actualiza los textos del script y vuelve a correrlo. El texto no pasa del 60 % del ancho.
+- **Iconos:** viven en `public/favicon/` y se declaran solo en los metadatos y en `site.webmanifest`.
 
 **Agregar un token:** 1) confirma que ninguno existente sirve; 2) agrégalo a `@theme` y a la tabla 3.2; 3) calcula su contraste y agrégalo a 3.4; 4) anótalo en el changelog.
 
 ## 8. Auditoría y deuda actual
 
-Estado al cerrar la fase 4. **Resuelto** indica la fase; **Parcial** dice qué falta. La columna "Dónde" conserva las líneas del código auditado (commit `549d6361`).
+Estado al cerrar la fase 6 (la fase 5 sigue pendiente). **Resuelto** indica la fase; **Parcial** dice qué falta. La columna "Dónde" conserva las líneas del código auditado (commit `549d6361`).
 
 ### Alta
 
@@ -661,9 +665,9 @@ Estado al cerrar la fase 4. **Resuelto** indica la fase; **Parcial** dice qué f
 | B1 | Código sin uso: `.btn-secondary`, 4 animaciones | `globals.css:28`, `tailwind.config.js:19` | Resuelto (fases 1 y 4) |
 | B2 | Imágenes sin uso: `CONSULTA`, `background-video`, `facebook`, `loyalty`, `mission`, `next`, `shared-vision` y, desde la 2.1.0, `slide-1` a `slide-6` (todas `.png`) | `public/assets/` | Pendiente (requiere autorización) |
 | B3 | `hover:bg-opacity-90` no existe en Tailwind 4 | `Navbar.tsx:90` | Resuelto (fase 2) |
-| B4 | Faltan `og-aseca.jpg` y `safari-pinned-tab.svg` | `app/layout.tsx:23,34,47` | Pendiente |
-| B5 | Los iconos del manifest apuntan a la raíz, no a `/favicon/`; `name` está vacío | `public/favicon/site.webmanifest` | Pendiente |
-| B6 | `#1E3A44` aparece como "azul corporativo" | `app/layout.tsx:48` | Pendiente |
+| B4 | Faltan `og-aseca.jpg` y `safari-pinned-tab.svg` | `app/layout.tsx:23,34,47` | Resuelto (fase 6): la imagen se genera con `scripts/og-image.mjs` y se quitó la referencia al SVG, que no existe |
+| B5 | Los iconos del manifest apuntan a la raíz, no a `/favicon/`; `name` está vacío | `public/favicon/site.webmanifest` | Resuelto (fase 6) |
+| B6 | `#1E3A44` aparece como "azul corporativo" | `app/layout.tsx:48` | Resuelto (fase 6): se quitó junto con `mask-icon`. `theme-color` usa `#102c57` |
 | B7 | Se cargan 8 pesos de Poppins y se usan 4 | `app/globals.css:1` | Resuelto (fase 1) |
 | B8 | `quejas-sugerencias.html` es del sitio anterior, sin sus estilos ni scripts en el repo. Fuera de este sistema | raíz | Pendiente |
 | B9 | `.next/` está versionado | `.gitignore` | Pendiente |
@@ -712,7 +716,7 @@ El mismo valor puede ir a tokens distintos según el fondo: revisa la columna "C
 | `focus:ring-accent focus:border-transparent` | Input | `focus:border-primary` + anillo global |
 | `bg-green-100 border-green-400 text-green-700` | Éxito | `bg-success-bg border-success text-success` |
 | `bg-red-100 border-red-400 text-red-700` | Error | `bg-danger-bg border-danger text-danger` |
-| `#1E3A44` | `mask-icon` | `#102c57` |
+| `#1E3A44` | `mask-icon` | Eliminado junto con `mask-icon`; `theme-color` usa `#102c57` |
 
 ### 9.2 Tipografía, forma y motion
 
@@ -772,11 +776,13 @@ El mismo valor puede ir a tokens distintos según el fondo: revisa la columna "C
 3. Values, Services y Announcements.
 4. About, Certifications, Contact y Footer.
 5. Revisión: contenido completo (1.1), contraste, teclado, movimiento reducido y anchos de 320, 768, 1024 y 1440 px.
+6. SEO e imagen para compartir: metadatos, iconos, robots, sitemap y datos estructurados. Sin cambios de diseño ni de contenido visible.
 
 ## 10. Changelog del sistema
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 2.2.0 | 2026-12-28 | Fase 6: metadatos con el dominio `asecalab.com.mx`, imagen para compartir, iconos y manifest corregidos, robots, sitemap y JSON-LD. Sin cambios visuales |
 | 2.1.0 | 2026-12-28 | Catálogo de Services: el carrusel de imágenes pasa a pestañas con texto real. Componente Tabs (4.12) y cinco colores exclusivos del catálogo. Se quitan las reglas del carrusel |
 | 2.0.0 | 2026-12-28 | Rediseño premium: fotografía en marcos grandes, píldoras, superficies planas, títulos en peso 500, rojo escaso y navbar blanco fijo. Sin cambios de paleta ni de contenido |
 | 1.0.0 | 2026-12-28 | Primera versión, basada en la auditoría del commit `549d6361` |
