@@ -74,12 +74,12 @@ const Footer = () => {
           <p className="text-sm">
             Creado por{' '}
             <a
-              href="https://silqapps.com/"
+              href="https://motifstudio.com.mx/"
               target="_blank"
               rel="noopener noreferrer"
               className={`${linkClasses} text-highlight`}
             >
-              SilqApps
+              Motif Studio
               <span className="sr-only"> (se abre en otra pestaña)</span>
             </a>
           </p>
