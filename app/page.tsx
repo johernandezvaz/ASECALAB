@@ -10,16 +10,19 @@ import Footer from '../components/Footer'
 
 export default function Home() {
   return (
-    <main>
+    <>
       <Navbar />
-      <Hero />
-      <Values />
-      <Services />
-      <Announcements />
-      <About />
-      <Certifications />
-      <Contact />
-      <Footer />
-    </main>
+      {/* clip, no hidden: evita el desborde lateral sin crear un contenedor de scroll */}
+      <main className="overflow-x-clip">
+        <Hero />
+        <Values />
+        <Services />
+        <Announcements />
+        <About />
+        <Certifications />
+        <Contact />
+        <Footer />
+      </main>
+    </>
   )
 }

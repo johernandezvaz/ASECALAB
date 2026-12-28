@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react'
+import type { AnchorHTMLAttributes, ComponentPropsWithRef } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
 // DESIGN.md 4.2
@@ -22,7 +22,7 @@ type BaseProps = {
 type Reserved = keyof BaseProps | 'children' | 'aria-label'
 
 type LinkProps = BaseProps & { href: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, Reserved | 'href'>
-type ActionProps = BaseProps & { href?: undefined } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, Reserved>
+type ActionProps = BaseProps & { href?: undefined } & Omit<ComponentPropsWithRef<'button'>, Reserved>
 
 export type IconButtonProps = LinkProps | ActionProps
 

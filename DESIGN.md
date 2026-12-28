@@ -177,8 +177,8 @@ Base 4 px, con los pasos de Tailwind. Solo se permiten estos:
 | `2` | 8 | Dentro: icono y texto, label e input |
 | `3` | 12 | Dentro: padding vertical de botón e input |
 | `4` | 16 | Dentro: padding horizontal de input; antetítulo y título |
-| `6` | 24 | Entre: campos, título y párrafo; cards de un grid; padding de card chica |
-| `8` | 32 | Padding de card destacada y de panel en móvil |
+| `6` | 24 | Entre: campos, título y párrafo; cards de un grid; padding de card chica; padding de panel en móvil |
+| `8` | 32 | Padding de card destacada |
 | `12` | 48 | Entre: columnas de un layout; padding del formulario desde `md` |
 | `16` | 64 | Entre encabezado y contenido; padding del hero y del panel del anuncio desde `lg`; padding vertical de sección en móvil |
 | `24` | 96 | Padding vertical de sección desde `md` |

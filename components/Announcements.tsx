@@ -6,7 +6,7 @@ import Link from 'next/link'
 
 const Announcements = () => {
   return (
-    <section className="section-padding bg-gray-50">
+    <section id="announcements" className="section-padding bg-gray-50">
       <div className="container-custom flex justify-center">
         <motion.div
           initial={{ opacity: 0, y: 40 }}

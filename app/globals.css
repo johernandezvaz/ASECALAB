@@ -110,10 +110,6 @@
     @apply bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1;
   }
 
-  .text-gradient {
-    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
-  }
-
   .hero-overlay { background: rgb(16 44 87 / 0.8); }
   @media (width >= 64rem) {
     .hero-overlay {
