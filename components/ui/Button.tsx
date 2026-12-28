@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
+import type { AnchorHTMLAttributes, ComponentPropsWithRef, ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
 // DESIGN.md 4.1. `primary` (rojo) solo va en el hero y en el envío del formulario.
@@ -28,7 +28,7 @@ type ActionProps = BaseProps & {
   href?: undefined
   /** Pásalo siempre (true o false) si el botón puede cargar: así reserva el ancho de "Enviando...". */
   loading?: boolean
-} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof BaseProps>
+} & Omit<ComponentPropsWithRef<'button'>, keyof BaseProps>
 
 export type ButtonProps = LinkProps | ActionProps
 

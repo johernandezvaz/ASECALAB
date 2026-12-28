@@ -10,6 +10,8 @@ type ImageFrameProps = {
   /** Medidas reales del archivo: el marco nunca se muestra más ancho que `width`. */
   width: number
   height: number
+  /** Clases de radio para `graphic`, si 24 px tocan el texto de la imagen. */
+  radius?: string
   /** Clases del marco. */
   className?: string
 } & Omit<ImageProps, 'width' | 'height' | 'fill' | 'className' | 'style'>
@@ -32,11 +34,11 @@ const PhotoFrame = (props: PhotoFrameProps) => {
     )
   }
 
-  const { kind = 'photo', ratio = 'aspect-video', width, height, alt, className = '', ...rest } = props as ImageFrameProps
+  const { kind = 'photo', ratio = 'aspect-video', width, height, radius = 'rounded-3xl', alt, className = '', ...rest } = props as ImageFrameProps
   const isPhoto = kind === 'photo'
   return (
     <div
-      className={`w-full overflow-hidden ${isPhoto ? `rounded-3xl md:rounded-4xl ${ratio}` : 'rounded-3xl'} ${className}`}
+      className={`w-full overflow-hidden ${isPhoto ? `rounded-3xl md:rounded-4xl ${ratio}` : radius} ${className}`}
       style={{ maxWidth: width }}
     >
       <Image

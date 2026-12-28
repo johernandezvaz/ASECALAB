@@ -27,6 +27,13 @@
   --color-accent-active: #6f160f;
   --color-highlight: #ff9a52;
 
+  /* Exclusivos del catálogo de Services */
+  --color-catalog-polymer: #4b4a57;
+  --color-catalog-metal: #232323;
+  --color-catalog-wood: #7a412c;
+  --color-catalog-misc: #4d504e;
+  --color-catalog-paper: #6e5128;
+
   --color-focus-ring: #102c57;
   --color-focus-ring-inverse: #ffffff;
 
@@ -98,16 +105,9 @@
     @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
   }
 
-  .btn-primary {
-    @apply bg-accent hover:bg-accent/90 text-white px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:shadow-lg hover:scale-105;
-  }
-
-  .btn-secondary {
-    @apply bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:shadow-lg;
-  }
-
-  .card {
-    @apply bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1;
+  /* Aros de 10 px cada 26 px, detrás de la textura del catálogo */
+  .catalog-dots {
+    background: radial-gradient(circle, transparent 3.5px, rgb(255 255 255 / 0.7) 4px 5px, transparent 5.5px) 0 0 / 26px 26px;
   }
 
   .hero-overlay { background: rgb(16 44 87 / 0.8); }

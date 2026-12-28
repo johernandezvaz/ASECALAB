@@ -1,194 +1,159 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { Send, CheckCircle, AlertCircle } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import type { ChangeEvent, FocusEvent, FormEvent } from 'react'
+import { send } from '@emailjs/browser'
+import { Send } from 'lucide-react'
+import Reveal from './Reveal'
+import Alert from './ui/Alert'
+import Button from './ui/Button'
+import Card from './ui/Card'
+import Field from './ui/Field'
+import SectionHeading from './ui/SectionHeading'
 
-declare global {
-  interface Window {
-    emailjs: any;
+const emptyForm = {
+  name: '',
+  email: '',
+  number: '',
+  city: '',
+  message: ''
+}
+
+type FormData = typeof emptyForm
+type FieldName = keyof FormData
+type Errors = Partial<Record<FieldName, string>>
+
+const fieldNames = Object.keys(emptyForm) as FieldName[]
+
+const requiredMessages: Record<FieldName, string> = {
+  name: 'Escribe tu nombre completo.',
+  email: 'Escribe tu correo electrónico.',
+  number: 'Escribe tu número de contacto.',
+  city: 'Escribe tu ciudad.',
+  message: 'Escribe tu mensaje.'
+}
+
+const validate = (name: FieldName, value: string): string | undefined => {
+  if (!value.trim()) return requiredMessages[name]
+  if (name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
+    return 'Escribe un correo válido, como nombre@empresa.com.'
+  }
+  if (name === 'number' && value.replace(/\D/g, '').length < 10) {
+    return 'Escribe un número de al menos 10 dígitos.'
   }
 }
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    number: '',
-    city: '',
-    message: ''
-  })
+  const [formData, setFormData] = useState<FormData>(emptyForm)
+  const [errors, setErrors] = useState<Errors>({})
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const submitRef = useRef<HTMLButtonElement>(null)
 
+  // El botón pierde el foco al deshabilitarse durante el envío: se le devuelve al terminar
   useEffect(() => {
-    // Initialize EmailJS
-    if (typeof window !== 'undefined' && window.emailjs) {
-      window.emailjs.init("OymTMs4wyLL2auEw7") // Replace with your actual public key
+    if ((status === 'success' || status === 'error') && document.activeElement === document.body) {
+      submitRef.current?.focus({ preventScroll: true })
     }
-  }, [])
+  }, [status])
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    })
+  type FieldElement = HTMLInputElement | HTMLTextAreaElement
+
+  const handleChange = (e: ChangeEvent<FieldElement>) => {
+    const name = e.target.name as FieldName
+    const { value } = e.target
+    setFormData((prev) => ({ ...prev, [name]: value }))
+    // Un error visible se corrige mientras se escribe; los nuevos esperan a salir del campo
+    setErrors((prev) => (prev[name] ? { ...prev, [name]: validate(name, value) } : prev))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleBlur = (e: FocusEvent<FieldElement>) => {
+    const name = e.target.name as FieldName
+    const { value } = e.target
+    setErrors((prev) => ({ ...prev, [name]: validate(name, value) }))
+  }
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (status === 'loading') return
+
+    const newErrors: Errors = {}
+    fieldNames.forEach((name) => {
+      const error = validate(name, formData[name])
+      if (error) newErrors[name] = error
+    })
+    setErrors(newErrors)
+
+    const firstInvalid = fieldNames.find((name) => newErrors[name])
+    if (firstInvalid) {
+      setStatus('idle')
+      const field = e.currentTarget.elements.namedItem(firstInvalid) as FieldElement
+      field.focus()
+      return
+    }
+
     setStatus('loading')
-
     try {
-      if (typeof window !== 'undefined' && window.emailjs) {
-        const templateParams = {
-          name: formData.name,
-          email: formData.email,
-          number: formData.number,
-          city: formData.city,
-          message: formData.message,
-        }
-
-        await window.emailjs.send(
-          'service_xb5qah1', // Replace with your service ID
-          'template_rduhoii', // Replace with your template ID
-          templateParams
-        )
-
-        setStatus('success')
-        setFormData({ name: '', email: '', number: '', city: '', message: '' })
-      } else {
-        throw new Error('EmailJS not loaded')
-      }
+      await send(
+        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,
+        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,
+        formData,
+        { publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY }
+      )
+      setStatus('success')
+      setFormData(emptyForm)
     } catch (error) {
       console.error('Error sending email:', error)
       setStatus('error')
     }
-
-    // Reset status after 5 seconds
-    setTimeout(() => {
-      setStatus('idle')
-    }, 5000)
   }
 
+  const fieldProps = (name: FieldName) => ({
+    name,
+    value: formData[name],
+    error: errors[name],
+    onChange: handleChange,
+    onBlur: handleBlur,
+    required: true
+  })
+
   return (
-    <section id="contact" className="section-padding bg-gray-50">
-      <div className="container-custom">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h3 className="text-accent font-semibold text-lg mb-4">Contacto</h3>
-          <h2 className="text-4xl md:text-5xl font-bold text-primary mb-6">
-            Contáctanos
-          </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Si estás interesado en realizar tus pruebas mecánicas o capacitarte, ponte en contacto con nosotros.
-          </p>
-        </motion.div>
+    <section id="contact" className="section-padding bg-bg-subtle">
+      <div className="container-custom grid grid-cols-1 items-start lg:grid-cols-2 lg:gap-12">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Contacto"
+            title="Contáctanos"
+            description="Si estás interesado en realizar tus pruebas mecánicas o capacitarte, ponte en contacto con nosotros."
+            className="lg:mb-0!"
+          />
+        </Reveal>
 
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          viewport={{ once: true }}
-          className="max-w-2xl mx-auto"
-        >
-          <form onSubmit={handleSubmit} className="card p-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-              <div>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Nombre Completo"
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-300"
-                />
-              </div>
-              <div>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Correo Electrónico"
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-300"
-                />
-              </div>
-              <div>
-                <input
-                  type="tel"
-                  name="number"
-                  value={formData.number}
-                  onChange={handleChange}
-                  placeholder="Número de contacto"
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-300"
-                />
-              </div>
-              <div>
-                <input
-                  type="text"
-                  name="city"
-                  value={formData.city}
-                  onChange={handleChange}
-                  placeholder="Ciudad"
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-300"
-                />
-              </div>
-            </div>
-            
-            <div className="mb-6">
-              <textarea
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                placeholder="Mensaje"
-                rows={5}
-                required
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-300 resize-none"
-              />
+        <Reveal index={1} className="w-full max-w-2xl">
+          <Card as="form" variant="form" onSubmit={handleSubmit} noValidate>
+            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
+              <Field label="Nombre Completo" type="text" autoComplete="name" {...fieldProps('name')} />
+              <Field label="Correo Electrónico" type="email" autoComplete="email" {...fieldProps('email')} />
+              <Field label="Número de contacto" type="tel" autoComplete="tel" {...fieldProps('number')} />
+              <Field label="Ciudad" type="text" autoComplete="address-level2" {...fieldProps('city')} />
+              <Field as="textarea" label="Mensaje" className="md:col-span-2" {...fieldProps('message')} />
             </div>
 
-            <button
-              type="submit"
-              disabled={status === 'loading'}
-              className="w-full btn-primary flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {status === 'loading' ? (
-                <>
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  Enviando...
-                </>
-              ) : (
-                <>
-                  <Send size={20} />
-                  Enviar Mensaje
-                </>
-              )}
-            </button>
+            <Button ref={submitRef} type="submit" icon={Send} loading={status === 'loading'} className="mt-6 w-full md:w-auto">
+              Enviar Mensaje
+            </Button>
 
             {status === 'success' && (
-              <div className="mt-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded-lg flex items-center gap-2">
-                <CheckCircle size={20} />
+              <Alert variant="success" className="mt-6">
                 ¡Gracias! Hemos recibido tu mensaje.
-              </div>
+              </Alert>
             )}
-
             {status === 'error' && (
-              <div className="mt-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg flex items-center gap-2">
-                <AlertCircle size={20} />
-                Oops! Algo ha salido mal. Por favor intenta de nuevo.
-              </div>
+              <Alert variant="danger" className="mt-6">
+                No pudimos enviar tu mensaje. Intenta de nuevo.
+              </Alert>
             )}
-          </form>
-        </motion.div>
+          </Card>
+        </Reveal>
       </div>
     </section>
   )

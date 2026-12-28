@@ -1,164 +1,205 @@
-'use client'
-
-import { useState, useEffect } from 'react'
-import { useReducedMotion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import Image from 'next/image'
 import Reveal from './Reveal'
-import IconButton from './ui/IconButton'
-import PhotoFrame from './ui/PhotoFrame'
 import SectionHeading from './ui/SectionHeading'
+import Tabs from './ui/Tabs'
 
-const SLIDE_INTERVAL = 6000
+type Service = {
+  id: string
+  /** Texto de la pestaña. */
+  title: string
+  description: string
+  heading: string
+  items: string[]
+  /** Cierre de la lista. No cuenta como concepto. */
+  closing?: string
+  /** Archivos de /assets/catalogo. Si hay varios, se muestran en franjas. */
+  textures: string[]
+  /** Fondo del panel: colores exclusivos del catálogo (DESIGN.md 3.2). */
+  background: string
+}
 
-// `alt` incluye el texto que trae cada imagen (DESIGN.md 6, regla 8)
-const services = [
+const services: Service[] = [
   {
-    image: "/assets/slide-1.png",
-    title: "Materiales",
-    description: "Pruebas especializadas en diversos materiales",
-    alt: "Ensayos de materiales: textiles, metales ferrosos y no ferrosos, polímeros, cartón y papel, odontológicos, cerámicos, entre otros."
+    id: 'materiales',
+    title: 'Materiales',
+    description: 'Pruebas especializadas en diversos materiales',
+    heading: 'Ensayos de materiales',
+    items: [
+      'Textiles',
+      'Metales ferrosos y no ferrosos',
+      'Polímeros',
+      'Cartón y Papel',
+      'Odontológicos',
+      'Cerámicos'
+    ],
+    closing: '… entre otros',
+    textures: ['polimeros', 'metales', 'madera', 'miscelaneos', 'carton-papel'],
+    background: 'bg-surface-inverse'
   },
   {
-    image: "/assets/slide-2.png",
-    title: "Polímeros",
-    description: "Análisis y ensayos de materiales poliméricos",
-    alt: "Muestras poliméricas: ensayo de tensión en materiales poliméricos, ensayo de compresión, ensayo de flexión especificación ASTM D790, dureza Shore “A” y “D”, ensayo de tensión en O-rings (prueba destructiva), ensayo de resistencia a la perforación (punzadura)."
+    id: 'polimeros',
+    title: 'Polímeros',
+    description: 'Análisis y ensayos de materiales poliméricos',
+    heading: 'Muestras poliméricas',
+    items: [
+      'Ensayo de Tensión en materiales poliméricos',
+      'Ensayo de Compresión',
+      'Ensayo de Flexión especificación: ASTM D790',
+      'Dureza Shore “A” y “D”',
+      'Ensayo de Tensión en O-rings (Prueba destructiva)',
+      'Ensayo de Resistencia a la perforación (Punzudura)'
+    ],
+    textures: ['polimeros'],
+    background: 'bg-catalog-polymer'
   },
   {
-    image: "/assets/slide-3.png",
-    title: "Metálicas",
-    description: "Pruebas mecánicas en estructuras metálicas",
-    alt: "Muestras metálicas: ensayo de tensión, ensayo de tensión para aluminio, ensayos de tensión en soldaduras, ensayo de flexión, doblez en materiales soldados, Nick Break, dureza Rockwell “B” y “C”, resistencia al corte en tornillos, ensayo de resistencia a la adhesión, Bend Yield en alambres, ensayo de compresión, determinación de valor “n” en láminas, Spring Rate a resortes (factor K), resistencia al impacto Bend Yield, ensayo de adhesión en base a especificación del cliente (prueba destructiva), ensayo de microdureza."
+    id: 'metalicas',
+    title: 'Metálicas',
+    description: 'Pruebas mecánicas en estructuras metálicas',
+    heading: 'Muestras metálicas',
+    items: [
+      'Ensayo de Tensión',
+      'Ensayo de Tensión para aluminio',
+      'Ensayos de Tensión en soldaduras',
+      'Ensayo de Flexión',
+      'Doblez en materiales soldados',
+      'Nick Break',
+      'Dureza Rockwell “B” y “C”',
+      'Resistencia al Corte en tornillos',
+      'Ensayo de Resistencia a la adhesión',
+      'Bend Yield en alambres',
+      'Ensayo de Compresión',
+      'Determinación de valor “n” en láminas',
+      'Spring Rate a resortes (Factor K)',
+      'Resistencia al impacto Bend Yield',
+      'Ensayo de Adhesión en base a especificación del cliente. (Prueba destructiva)',
+      'Ensayo de microdureza'
+    ],
+    textures: ['metales'],
+    background: 'bg-catalog-metal'
   },
   {
-    image: "/assets/slide-4.png",
-    title: "Madera",
-    description: "Ensayos mecánicos en materiales de madera",
-    alt: "Ensayos mecánicos en madera: flexión estática, compresión paralela al grano, impacto en flexión, compresión perpendicular al grano, dureza, corte paralelo al grano, escote (clevaje), tensión paralela al grano, tensión perpendicular al grano, Pull Test en clavos, gravedad específica y contracción, contracción radial y tangencial, determinación de humedad, masa y variación permitida."
+    id: 'madera',
+    title: 'Madera',
+    description: 'Ensayos mecánicos en materiales de madera',
+    heading: 'Ensayos mecánicos en madera',
+    items: [
+      'Flexión Estática',
+      'Compresión Paralela al grano',
+      'Impacto en Flexión',
+      'Compresión perpendicular al grano',
+      'Dureza',
+      'Corte Paralelo al grano',
+      'Escote (Clevaje)',
+      'Tensión Paralela al grano',
+      'Tensión Perpendicular al grano',
+      'Pull Test en clavos',
+      'Gravedad Específica y Contracción',
+      'Contracción Radial y Tangencial',
+      'Determinación de Humedad',
+      'Masa y Variación permitida'
+    ],
+    textures: ['madera'],
+    background: 'bg-catalog-wood'
   },
   {
-    image: "/assets/slide-5.png",
-    title: "Misceláneos",
-    description: "Pruebas diversas en materiales especiales",
-    alt: "Ensayos misceláneos: resistencia a la adhesión, Peel Test en cintas, determinación de espesor de recubrimiento, ensayo de compresión a materiales de construcción, carga sostenida por “X” periodo de tiempo, metalografía (prueba destructiva), coeficiente de fricción, Drop Test y muchos más."
+    id: 'miscelaneos',
+    title: 'Misceláneos',
+    description: 'Pruebas diversas en materiales especiales',
+    heading: 'Ensayos misceláneos',
+    items: [
+      'Resistencia a la Adhesión',
+      'Peel Test en cintas',
+      'Determinación de Espesor de recubrimiento',
+      'Ensayo de Compresión a materiales de construcción',
+      'Carga sostenida por “X” periodo de tiempo',
+      'Metalografía (Prueba destructiva)',
+      'Coeficiente de Fricción',
+      'Drop Test'
+    ],
+    closing: '…y muchos más',
+    textures: ['miscelaneos'],
+    background: 'bg-catalog-misc'
   },
   {
-    image: "/assets/slide-6.png",
-    title: "Cartón y Papel",
-    description: "Análisis de resistencia en materiales de papel",
-    alt: "Muestras cartón y papel: ensayo de tensión, ensayo Tear, ensayo ETC TAPPI 809, compresión estática, compresión en flautas, ensayo de flexión."
+    id: 'carton-papel',
+    title: 'Cartón y Papel',
+    description: 'Análisis de resistencia en materiales de papel',
+    heading: 'Muestras cartón y papel',
+    items: [
+      'Ensayo de Tensión',
+      'Ensayo Tear',
+      'Ensayo ETC TAPPI 809',
+      'Compresión Estática',
+      'Compresión en Flautas',
+      'Ensayo de Flexión'
+    ],
+    textures: ['carton-papel'],
+    background: 'bg-catalog-paper'
   }
 ]
 
-// Todos los slides comparten celda: el alto es el del mayor y los controles no se mueven.
-const slideClasses = (active: boolean) =>
-  `col-start-1 row-start-1 transition-opacity duration-600 ease-in-out ${active ? 'opacity-100' : 'opacity-0'}`
+const ServicePanel = ({ service }: { service: Service }) => (
+  <>
+    {/* Las texturas van siempre dentro del círculo: sus esquinas traen restos del slide original */}
+    <div aria-hidden="true" className="relative w-full max-w-60 lg:max-w-none">
+      <div className="catalog-dots absolute -left-2 -top-2 size-26" />
+      <div className="relative aspect-square rounded-full rounded-bl-none bg-surface p-[5.5%]">
+        <div className="flex size-full overflow-hidden rounded-full">
+          {service.textures.map((texture) => (
+            <div key={texture} className="relative flex-1">
+              <Image
+                src={`/assets/catalogo/${texture}.webp`}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 330px, 214px"
+                className="object-cover"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div className="relative z-10 min-w-0 text-text-inverse">
+      <h3 className="text-balance text-2xl font-medium lg:text-4xl">{service.heading}</h3>
+      <p className="mt-2 text-base text-text-inverse-muted">{service.description}</p>
+      <ul className={`mt-6 grid gap-x-8 gap-y-2 text-base ${service.items.length > 8 ? 'md:grid-cols-2' : ''}`}>
+        {[...service.items, ...(service.closing ? [service.closing] : [])].map((item) => (
+          <li
+            key={item}
+            className="relative pl-4 before:absolute before:left-0 before:top-2.5 before:size-1.5 before:rounded-full before:bg-highlight"
+          >
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div
+      aria-hidden="true"
+      className="absolute -bottom-10 -right-10 size-20 rounded-full bg-highlight lg:-bottom-20 lg:-right-20 lg:size-40"
+    />
+  </>
+)
 
 const Services = () => {
-  const [currentSlide, setCurrentSlide] = useState(0)
-  const [isPaused, setIsPaused] = useState(false)
-  const [isHovered, setIsHovered] = useState(false)
-  const [isFocused, setIsFocused] = useState(false)
-  const reducedMotion = useReducedMotion()
-
-  const isPlaying = !isPaused && !isHovered && !isFocused && !reducedMotion
-
-  useEffect(() => {
-    if (!isPlaying) return
-    const timeout = setTimeout(() => {
-      setCurrentSlide((currentSlide + 1) % services.length)
-    }, SLIDE_INTERVAL)
-    return () => clearTimeout(timeout)
-  }, [isPlaying, currentSlide])
-
-  const move = (step: number) => setCurrentSlide((prev) => (prev + step + services.length) % services.length)
-
   return (
     <section id="services" className="section-padding bg-bg">
       <div className="container-custom">
         <Reveal>
-          <SectionHeading eyebrow="Servicios" title="Explora nuestro catálogo" />
+          <SectionHeading eyebrow="Servicios" title="Explora nuestro catálogo" className="mb-8!" />
         </Reveal>
 
-        <div
-          role="group"
-          aria-roledescription="carrusel"
-          aria-label="Servicios"
-          className="max-w-5xl"
-          // Solo mouse: en pantallas táctiles el "hover" se queda pegado después de tocar
-          onPointerEnter={(event) => event.pointerType === 'mouse' && setIsHovered(true)}
-          onPointerLeave={() => setIsHovered(false)}
-          // Solo focus de teclado: si no, "Reanudar" no tendría efecto al tocarlo
-          onFocus={(event) => setIsFocused(event.target.matches(':focus-visible'))}
-          onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setIsFocused(false)}
-        >
-          <div className="grid">
-            {services.map((service, index) => (
-              <div
-                key={service.title}
-                aria-hidden={index === currentSlide ? undefined : true}
-                className={slideClasses(index === currentSlide)}
-              >
-                <PhotoFrame
-                  kind="graphic"
-                  src={service.image}
-                  alt={service.alt}
-                  width={1200}
-                  height={628}
-                  sizes="(min-width: 1088px) 1024px, 100vw"
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-            <div className="grid" aria-live={isPlaying ? 'off' : 'polite'}>
-              {services.map((service, index) => (
-                <div
-                  key={service.title}
-                  aria-hidden={index === currentSlide ? undefined : true}
-                  className={slideClasses(index === currentSlide)}
-                >
-                  <h3 className="text-2xl font-medium text-primary">{service.title}</h3>
-                  <p className="mt-2 text-base text-text-muted">{service.description}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <div className="flex gap-2">
-                <IconButton icon={ChevronLeft} label="Servicio anterior" variant="outline" onClick={() => move(-1)} />
-                <IconButton icon={ChevronRight} label="Servicio siguiente" variant="outline" onClick={() => move(1)} />
-                {/* Con movimiento reducido no hay avance automático que pausar */}
-                <IconButton
-                  icon={isPaused ? Play : Pause}
-                  label={isPaused ? 'Reanudar avance automático' : 'Pausar avance automático'}
-                  variant="outline"
-                  className="motion-reduce:hidden"
-                  onClick={() => setIsPaused(!isPaused)}
-                />
-              </div>
-              <div className="flex">
-                {services.map((service, index) => (
-                  <button
-                    key={service.title}
-                    type="button"
-                    aria-label={`Ver ${service.title}`}
-                    aria-current={index === currentSlide ? 'true' : undefined}
-                    onClick={() => setCurrentSlide(index)}
-                    className="flex size-11 items-center justify-center rounded-full"
-                  >
-                    <span
-                      className={`h-3 rounded-full transition-colors ${
-                        index === currentSlide ? 'w-8 bg-accent' : 'w-3 bg-border-strong'
-                      }`}
-                    />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        <Tabs
+          label="Servicios"
+          items={services.map((service) => ({
+            id: service.id,
+            label: service.title,
+            content: <ServicePanel service={service} />,
+            panelClassName: `relative grid items-center gap-8 overflow-hidden rounded-4xl px-6 py-8 lg:min-h-140 lg:grid-cols-[370px_minmax(0,1fr)] lg:gap-16 lg:p-16 ${service.background}`
+          }))}
+        />
       </div>
     </section>
   )

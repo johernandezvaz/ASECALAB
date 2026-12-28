@@ -21,6 +21,7 @@ const Announcements = () => {
                 alt="Anuncio ASE-CA LAB. Laboratorio de Pruebas Mecánicas, Asesoría y Capacitación. ¿Necesitas comprobar la calidad de tus cajas de cartón? ¡Nosotros te apoyamos! Ensayo ECT, ensayo BCT, ensayo FCT, caída libre, resistencia total, determinación de apilamiento, ensayo de tracción, sencillo, doble o triple corrugado y mucho más. Visítanos en: www.asecalab.com.mx. Mientras tú produces, nosotros vamos por tus muestras. Recolección de muestras dentro de la ciudad de Chihuahua."
                 width={1200}
                 height={630}
+                radius="rounded-lg md:rounded-2xl"
                 sizes="(min-width: 1024px) 50vw, 100vw"
               />
             </div>

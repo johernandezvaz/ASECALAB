@@ -1,64 +1,47 @@
-'use client'
-
-import { motion } from 'framer-motion'
 import { Play } from 'lucide-react'
-import Image from 'next/image'
+import Reveal from './Reveal'
+import Button from './ui/Button'
+import Card, { CardText, CardTitle } from './ui/Card'
+import PhotoFrame from './ui/PhotoFrame'
+import SectionHeading from './ui/SectionHeading'
 
 const About = () => {
   return (
-    <section className="section-padding bg-gray-50">
+    <section className="section-padding bg-bg-subtle">
       <div className="container-custom">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="relative"
-          >
-            <div className="relative rounded-2xl overflow-hidden shadow-2xl">
-              <Image
-                src="/assets/backgound-update.png"
-                alt="ASE-CA LAB Background"
-                width={600}
-                height={400}
-                className="w-full h-auto"
-              />
-            </div>
-          </motion.div>
+        <Reveal>
+          <SectionHeading eyebrow="¿Qué hay de nuevo en ASE-CA LAB?" title="Videoclip" />
+        </Reveal>
 
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-          >
-            <h3 className="text-accent font-semibold text-lg mb-4">
-              ¿Qué hay de nuevo en ASE-CA LAB?
-            </h3>
-            <h2 className="text-4xl font-bold text-primary mb-6">
-              Videoclip
-            </h2>
-            
-            <div className="bg-white rounded-xl p-6 shadow-lg mb-8">
-              <h4 className="text-xl font-bold text-primary mb-4">
-                Ensayo de Ponch Test
-              </h4>
-              <p className="text-gray-600 leading-relaxed">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
+          <Reveal>
+            <PhotoFrame
+              kind="graphic"
+              src="/assets/backgound-update.png"
+              alt="Logotipo de ASE-CA LAB sobre un fondo claro con líneas onduladas rojas y azules"
+              width={1400}
+              height={1400}
+              sizes="(min-width: 1280px) 584px, (min-width: 1024px) 50vw, 100vw"
+            />
+          </Reveal>
+
+          <Reveal index={1}>
+            <Card>
+              <CardTitle>Ensayo de Ponch Test</CardTitle>
+              <CardText className="mt-6">
                 Consiste en verificar el apriete de las terminales (conectores) de cualquier tipo de cable, con la finalidad de asegurar que dicho cable no se safara durante su conexión. Debido a un mal ajuste en longitud, vibración o cualquier otro detalle de instalación del cable.
-              </p>
-            </div>
-
-            <a
+              </CardText>
+            </Card>
+            <Button
               href="https://www.facebook.com/share/r/nXfhz7iwsBe5MyyB/"
               target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary inline-flex items-center gap-2"
+              variant="secondary"
+              icon={Play}
+              className="mt-6"
             >
-              <Play size={20} />
               Ver Video
-            </a>
-          </motion.div>
+            </Button>
+          </Reveal>
         </div>
       </div>
     </section>

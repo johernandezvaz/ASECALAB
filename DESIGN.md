@@ -2,7 +2,7 @@
 
 Fuente de verdad de la UI.
 
-> **Estado:** este documento define el **objetivo**. Las fases 1 a 3 de la [sección 9.4](#94-orden-de-trabajo) están aplicadas: tokens, componentes base, Navbar, Hero, Values, Services y Announcements. Faltan About, Certifications, Contact y Footer (fase 4) y la revisión final (fase 5). El detalle está en la [sección 8](#8-auditoría-y-deuda-actual) y cómo migrarlo, en la [sección 9](#9-mapeo-de-migración). Si el código y este archivo difieren, manda este archivo.
+> **Estado:** este documento define el **objetivo**. Las fases 1 a 4 de la [sección 9.4](#94-orden-de-trabajo) están aplicadas: tokens, componentes base y todas las secciones. El catálogo de Services usa pestañas con texto real desde la 2.1.0. Falta la revisión final (fase 5). El detalle está en la [sección 8](#8-auditoría-y-deuda-actual) y cómo migrarlo, en la [sección 9](#9-mapeo-de-migración). Si el código y este archivo difieren, manda este archivo.
 
 ## 1. Resumen
 
@@ -26,10 +26,11 @@ El rediseño cambia **cómo se ve** el sitio, no lo que dice ni lo que muestra.
 - No se agrega contenido inventado: ni cifras, ni testimonios, ni certificaciones, ni frases nuevas.
 - El orden de las secciones se conserva.
 - Reacomodar sí se permite: un párrafo puede pasar a lista con las mismas palabras, y un texto puede salir de encima de una imagen para ir debajo.
-- Las imágenes con texto dentro (slides y anuncio) se muestran completas, sin recorte.
+- Las imágenes con texto dentro (anuncio, About) se muestran completas, sin recorte.
+- Excepción autorizada (2.1.0): los seis slides del catálogo pasaron de imagen a texto real. Sus títulos y descripciones se conservan, y las listas dicen lo mismo que los slides, con la ortografía corregida. Los `slide-1.png` a `slide-6.png` no se borran: solo dejaron de cargarse.
 - Los archivos sin uso de `public/assets/` (B2) tampoco se borran sin autorización.
 
-**Cómo se comprueba:** antes y después de cada fase se compara la lista de textos visibles, `src` de imágenes y videos, y `href`. Solo pueden aparecer textos de accesibilidad nuevos (`alt`, `aria-label`, labels, avisos para lector de pantalla), los controles del carrusel y los mensajes de estado del formulario.
+**Cómo se comprueba:** antes y después de cada fase se compara la lista de textos visibles, `src` de imágenes y videos, y `href`. Solo pueden aparecer textos de accesibilidad nuevos (`alt`, `aria-label`, labels, avisos para lector de pantalla), los textos del catálogo que antes estaban dentro de los slides y los mensajes de estado del formulario.
 
 ## 2. Principios de diseño
 
@@ -46,7 +47,7 @@ El rediseño cambia **cómo se ve** el sitio, no lo que dice ni lo que muestra.
 
 ### 3.1 Paleta
 
-La paleta es la misma de la versión 1.0.0: el rediseño no agrega colores. Los valores marcados con ● ya existían en el código. Los demás completan la escala.
+La paleta es la misma de la versión 1.0.0: el rediseño no agrega colores de interfaz. Los fondos del catálogo (3.2) son exclusivos de esa sección. Los valores marcados con ● ya existían en el código. Los demás completan la escala.
 
 | Paso | `primary` (azul) | `accent` (rojo) | `highlight` (naranja) | `gray` (Tailwind 4) |
 |---|---|---|---|---|
@@ -95,9 +96,21 @@ Los componentes usan **solo** esta tabla, nunca la paleta directamente.
 | `danger` / `danger-bg` | `#9f0712` / `#ffe2e2` | red-800 / 100 | Errores |
 | `info` / `info-bg` | `#1c4a86` / `#eaf0f8` | primary-600 / 50 | Información (sin uso hoy) |
 
+**Colores del catálogo**
+
+Fondos de los paneles de Services. Salen de los slides originales, oscurecidos donde hacía falta para el texto blanco. Son **exclusivos de esa sección**: no se usan en botones, textos, bordes ni en otra sección. Materiales usa `surface-inverse`.
+
+| Token | Valor | Panel |
+|---|---|---|
+| `catalog-polymer` | `#4b4a57` | Polímeros |
+| `catalog-metal` | `#232323` | Metálicas |
+| `catalog-wood` | `#7a412c` | Madera |
+| `catalog-misc` | `#4d504e` | Misceláneos |
+| `catalog-paper` | `#6e5128` | Cartón y Papel |
+
 Reglas de color:
-- `highlight` se usa **solo sobre azul**. No es color de texto sobre blanco: `#ff6500` da 2.95.
-- `accent` tiene tres usos: botón primario, antetítulo e indicador activo (navbar y carrusel), más el hover del icono de Facebook. No se usa en iconos ni en fondos de sección.
+- `highlight` se usa **solo sobre azul**. En los paneles del catálogo es solo decorativo (viñetas y arco), nunca texto. No es color de texto sobre blanco: `#ff6500` da 2.95.
+- `accent` tiene tres usos: botón primario, antetítulo e indicador activo (navbar), más el hover del icono de Facebook. No se usa en iconos ni en fondos de sección.
 - `accent` **nunca** es texto sobre `primary`: da 1.92.
 - `danger` y `accent` se parecen. Un error siempre lleva icono y texto.
 - No uses opacidades para crear colores de texto (`text-white/80`). Usa un token.
@@ -115,7 +128,7 @@ Reglas de color:
 
 ### 3.3 Azul del logo
 
-El logo usa `#216ab0`, distinto de `primary`. Se conserva como color **exclusivo del logotipo** y de piezas gráficas (anuncios, slides).
+El logo usa `#216ab0`, distinto de `primary`. Se conserva como color **exclusivo del logotipo** y de piezas gráficas (anuncios).
 
 - No es token de UI: no se usa en botones, enlaces, títulos ni fondos.
 - Sobre blanco da 5.59 y va sin fondo. Es el caso del navbar.
@@ -145,6 +158,17 @@ Mínimos AA: 4.5 en texto normal; 3 en texto grande (24 px, o 18.66 px en negrit
 | `danger` | `danger-bg` | 6.85 |
 | `info` | `info-bg` | 7.71 |
 
+Paneles del catálogo. `highlight` ahí es decorativo y no necesita mínimo:
+
+| Fondo | `text-inverse` | `text-inverse-muted` | `highlight` (viñetas y arco) |
+|---|---|---|---|
+| `surface-inverse` | 13.81 | 10.57 | 6.57 |
+| `catalog-polymer` | 8.69 | 6.65 | 4.13 |
+| `catalog-metal` | 15.71 | 12.03 | 7.48 |
+| `catalog-wood` | 8.01 | 6.13 | 3.81 |
+| `catalog-misc` | 8.16 | 6.24 | 3.88 |
+| `catalog-paper` | 7.31 | 5.59 | 3.48 |
+
 ### 3.5 Tipografía
 
 Familia única: `Poppins, sans-serif`. Pesos permitidos: **300, 400, 500 y 600**. El 700 sale del sistema.
@@ -155,8 +179,8 @@ Familia única: `Poppins, sans-serif`. Pesos permitidos: **300, 400, 500 y 600**
 | `text-base` | 16 px | 1.625 | 0 | 400 | Párrafos, inputs, enlaces (500), botones (500) |
 | `text-lg` | 18 px | 1.5 | 0 | 500 | Título de card chica, botón grande |
 | `text-xl` | 20 px | 1.4 | 0 | 300 o 500 | Párrafo de entrada en móvil (300), título de card y de columna (500). Subtítulo del hero en móvil (400) |
-| `text-2xl` | 24 px | 1.33 | -0.01em | 300 o 500 | Párrafo de entrada desde `md` (300), título de card destacada y de slide (500). Subtítulo del hero desde `md` (400) |
-| `text-4xl` | 36 px | 1.15 | -0.02em | 500 | `h1` y `h2` en móvil |
+| `text-2xl` | 24 px | 1.33 | -0.01em | 300 o 500 | Párrafo de entrada desde `md` (300), título de card destacada y de panel del catálogo en móvil (500). Subtítulo del hero desde `md` (400) |
+| `text-4xl` | 36 px | 1.15 | -0.02em | 500 | `h1` y `h2` en móvil; `h3` del catálogo desde `lg` |
 | `text-5xl` | 48 px | 1.1 | -0.02em | 500 | `h2` desde `md`; `h1` en `md` |
 | `text-display` | 64 px | 1.1 | -0.02em | 500 | `h1` desde `lg` |
 
@@ -190,11 +214,11 @@ Sección: `py-16 md:py-24 lg:py-30`.
 
 | Radio | px | Uso |
 |---|---|---|
-| `rounded-lg` | 8 | Inputs, alertas |
-| `rounded-2xl` | 16 | Cards `inverse` (normas) |
-| `rounded-3xl` | 24 | Cards sobre claro, video, imágenes con texto dentro (slides y anuncio), hero en móvil |
-| `rounded-4xl` | 32 | Marcos de foto, hero desde `md`, panel del anuncio, card del formulario |
-| `rounded-full` | total | Botones, botón de icono, enlaces del navbar, puntos del carrusel, spinner, fondo del logo |
+| `rounded-lg` | 8 | Inputs, alertas, imagen del anuncio en móvil |
+| `rounded-2xl` | 16 | Cards `inverse` (normas), imagen del anuncio desde `md` |
+| `rounded-3xl` | 24 | Cards sobre claro, video, imágenes con texto dentro (About), hero en móvil |
+| `rounded-4xl` | 32 | Marcos de foto, hero desde `md`, panel del anuncio, paneles del catálogo, card del formulario |
+| `rounded-full` | total | Botones, botón de icono, enlaces del navbar, pestañas, textura del catálogo, spinner, fondo del logo |
 
 Una imagen nunca lleva esquinas rectas. Dentro de un panel, el radio de la imagen es menor que el del panel.
 
@@ -223,8 +247,7 @@ No hay más sombras. Sobre claro, las cards se separan con `border`; sobre azul,
 
 | Ancho máximo | px | Uso |
 |---|---|---|
-| `max-w-7xl` | 1280 | Contenedor general, panel del anuncio, marcos de foto |
-| `max-w-5xl` | 1024 | Carrusel |
+| `max-w-7xl` | 1280 | Contenedor general, catálogo, panel del anuncio, marcos de foto |
 | `max-w-3xl` | 768 | Texto de entrada |
 | `max-w-2xl` | 672 | Formulario |
 
@@ -239,12 +262,12 @@ No hay más sombras. Sobre claro, las cards se separan con `border`; sobre azul,
 | Hover, focus, color | 200 ms | `cubic-bezier(0, 0, 0.2, 1)` |
 | Abrir o cerrar el menú | 200 ms | `cubic-bezier(0, 0, 0.2, 1)` |
 | Entrada al hacer scroll | 600 ms, una sola vez, desplazamiento de 16 px | `cubic-bezier(0, 0, 0.2, 1)` |
-| Cambio de slide | 600 ms, solo opacidad | `cubic-bezier(0.4, 0, 0.2, 1)` |
 
 - Retraso entre elementos de un grid: 100 ms, con tope de 300 ms.
 - No se usa `scale` ni desplazamiento en hover.
 - Anima propiedades concretas (`transition-colors`), no `transition-all`.
-- Con `prefers-reduced-motion: reduce` no hay desplazamientos, scroll suave ni avance automático.
+- Nada avanza solo. El cambio de pestaña es inmediato, sin animación.
+- Con `prefers-reduced-motion: reduce` no hay desplazamientos ni scroll suave.
 
 ## 4. Componentes
 
@@ -279,7 +302,7 @@ No hay más sombras. Sobre claro, las cards se separan con `border`; sobre azul,
 - Círculo de 44×44 px, icono de 24 px.
 - `aria-label` obligatorio. El icono lleva `aria-hidden="true"`.
 - Menú: icono `primary`, abierto o cerrado; hover con fondo `primary-subtle`.
-- Controles del carrusel: fondo `surface`, borde `border-strong`, icono `primary`; hover `primary-subtle`.
+- Variante `outline` (sin uso hoy): fondo `surface`, borde `border-strong`, icono `primary`; hover `primary-subtle`.
 - Facebook en el footer: fondo `surface-inverse-raised`; hover con fondo `accent`.
 
 ### 4.3 Campo de formulario
@@ -322,7 +345,7 @@ No hay más sombras. Sobre claro, las cards se separan con `border`; sobre azul,
 ### 4.5 Marco de foto
 
 - Radio de 32 px (24 px en móvil), `overflow-hidden`, sin borde, sombra ni overlay.
-- Fotografía sin texto: `object-cover` con proporción fija. Imagen con texto dentro: su proporción original, radio de 24 px, sin recorte.
+- Fotografía sin texto: `object-cover` con proporción fija. Imagen con texto dentro: su proporción original, radio de 24 px, sin recorte. Si el radio toca el texto, se reduce (ver el anuncio en 4.8).
 - Video: `aspect-video`, radio de 24 px, con sus controles visibles.
 - Ninguna imagen se muestra más ancha que su archivo. Si el marco es mayor, consigue el original en más resolución o reduce el marco.
 
@@ -367,30 +390,36 @@ No hay más sombras. Sobre claro, las cards se separan con `border`; sobre azul,
 - Misión y Visión: dos cards `feature` lado a lado desde `md`.
 - Valores: `<dl>` de 1, 2 y 3 columnas. Cada concepto lleva una línea superior `border` y 24 px de padding arriba; sin card.
 
-**Services (carrusel)**
-- `max-w-5xl`, radio de 24 px, sin sombra, proporción de la imagen (1200×628).
-- Las imágenes actuales ya traen título y texto. El título y la descripción van **debajo**, no encima: título `text-2xl` 500 en `primary`, texto en `text-muted`.
-- Controles bajo la imagen: anterior, siguiente, pausa y puntos.
-- Puntos: 12 px, activo de 32×12 px en `accent`, inactivo en `border-strong`. Área táctil de 44 px y `aria-label="Ver Polímeros"`. El activo lleva `aria-current="true"`.
-- Avance cada 6 s. Se detiene con hover, focus, pausa o movimiento reducido.
-- Los slides ocultos llevan `aria-hidden="true"`.
+**Services (catálogo)**
+- Seis pestañas (4.12) que llenan el contenedor general (`max-w-7xl`), a 32 px del `h2`.
+- Panel: radio de 32 px, sin borde ni sombra, fondo `surface-inverse` o color del catálogo (3.2). Padding de 32 × 24 px; 64 px desde `lg`, con alto mínimo de 560 px.
+- Desde `lg`, dos columnas: textura (370 px) y texto, con 64 px de separación. Antes, textura arriba (240 px como máximo).
+- **Textura:** marco blanco en forma de gota con la imagen en un círculo. Las `.webp` de `public/assets/catalogo/` van **siempre dentro del círculo**: sus esquinas traen restos del slide original. Materiales muestra las cinco en franjas.
+- **Texto:** el título actual del slide va en la pestaña; `h3` `text-2xl lg:text-4xl` 500 en `text-inverse`; debajo, la descripción en `text-inverse-muted`; después, la lista en `text-inverse` con viñetas de 6 px en `highlight`.
+- Listas de más de 8 conceptos: dos columnas desde `md`. El cierre ("…y muchos más") no cuenta como concepto.
+- Aros, textura y arco `highlight` son decorativos (`aria-hidden`). El arco no toca el texto: en móvil se ve un cuarto de 40 px de radio; desde `lg`, de 80 px.
+- Todo el contenido vive en un solo arreglo en `components/Services.tsx`.
 
 **Announcements**
 - Encabezado arriba, fuera del panel y sobre blanco: antetítulo en `accent` y `h2` en `primary`.
 - Debajo, card `panel` azul dentro de una sección blanca. Desde `lg`, dos columnas: imagen (7/12) y texto (5/12); antes, imagen arriba.
-- La imagen se ve completa, con su proporción original y radio de 24 px.
+- La imagen se ve completa y con su proporción original. Excepción de radio: `rounded-lg` en móvil y `rounded-2xl` desde `md`, para que la esquina no toque su texto.
 - El párrafo y el botón `inverse` van dentro del panel.
 
 **About**
-- Fondo `bg-subtle`. Texto y medios en dos columnas desde `lg`, con 48 px de separación. Las imágenes van en marco de foto.
+- Fondo `bg-subtle`. Encabezado arriba. Debajo, imagen y texto en dos columnas desde `lg`, con 48 px de separación.
+- La imagen lleva el logo dentro: se ve completa, con radio de 24 px y sin sombra.
+- Texto en card `default` y botón `secondary`.
 
 **Certifications**
-- Franja azul de lado a lado (`surface-inverse`). Normas en cards `inverse`, en 1, 2 y 3 columnas con 24 px.
+- Franja azul de lado a lado (`surface-inverse`). Normas en cards `inverse`, en 1, 2 y 3 columnas con 24 px, sin hover.
+- Encabezado y modalidades alineados a la izquierda, con iconos de 32 px en `highlight`.
 
 **Contact**
 - Fondo `bg-subtle` para que la card `form` destaque. Es la única superficie elevada de la página.
 - Desde `lg`, dos columnas: encabezado y datos existentes a la izquierda, formulario a la derecha. Si no hay datos de contacto en la sección, solo el encabezado.
 - Botón de envío `primary`, a lo ancho en móvil.
+- El envío usa `@emailjs/browser` con las variables de la sección 7.
 
 ### 4.9 Alerta
 
@@ -412,9 +441,27 @@ No hay más sombras. Sobre claro, las cards se separan con `border`; sobre azul,
 - Tamaños: 16 px (error de campo), 20 px (botón, alerta), 24 px (botón de icono), 32 px (features), 48 px (cards `feature`).
 - Color: `primary` sobre claro, `highlight` sobre azul. Sin círculo ni fondo detrás.
 
-### 4.12 Componentes sin uso
+### 4.12 Pestañas (Tabs)
 
-Tabla, modal, toast, badge y tabs no existen en la app. Antes de crear uno, agrégalo aquí.
+`components/ui/Tabs.tsx`. Hoy solo las usa el catálogo.
+
+**Anatomía:** fila de píldoras y, a 24 px, el panel activo.
+
+| Parte | Tratamiento |
+|---|---|
+| Pestaña | `rounded-full`, 44 px de alto mínimo, padding 8 × 16 px, `text-base` 500, borde de 1 px. Separación de 8 px; en móvil pasan a otra línea |
+| Inactiva | Fondo `surface`, borde `border-strong`, texto `primary`; hover `primary-subtle` |
+| Activa | Fondo y borde `primary`, texto `text-inverse`, `aria-selected="true"` |
+| Focus | Anillo `focus-ring`, en la pestaña y en el panel |
+
+- Roles `tablist` (con `aria-label`), `tab` y `tabpanel`, unidos con `aria-controls` y `aria-labelledby`.
+- Teclado: flechas izquierda y derecha (dan la vuelta), `Inicio` y `Fin` cambian de pestaña. `Tab` pasa de la pestaña activa al panel.
+- Todos los paneles están en el HTML inicial, los inactivos con `hidden`, para que los buscadores los lean.
+- ❌ Avance automático. ❌ Cargar un panel solo al abrirlo. ❌ Fila de pestañas con scroll horizontal.
+
+### 4.13 Componentes sin uso
+
+Tabla, modal, toast y badge no existen en la app. Antes de crear uno, agrégalo aquí.
 
 ## 5. Patrones
 
@@ -481,6 +528,13 @@ Tailwind 4 define los tokens en CSS con `@theme`, en `app/globals.css`. Cada `--
   --color-accent-hover: #8b1c13;
   --color-accent-active: #6f160f;
   --color-highlight: #ff9a52;
+
+  /* Exclusivos del catálogo de Services */
+  --color-catalog-polymer: #4b4a57;
+  --color-catalog-metal: #232323;
+  --color-catalog-wood: #7a412c;
+  --color-catalog-misc: #4d504e;
+  --color-catalog-paper: #6e5128;
 
   --color-focus-ring: #102c57;
   --color-focus-ring-inverse: #ffffff;
@@ -564,47 +618,48 @@ Notas:
 - **`tailwind.config.js`:** hoy define los colores y se carga con `@config`. Al migrar se quitan **ambos**, para que no haya dos fuentes de verdad. El naranja `accent_2` deja de existir ahí.
 - **Focus sobre azul o foto:** agrega `on-inverse` al contenedor (Hero, panel de Values, panel del anuncio, Certifications, Footer). El navbar es blanco y no la lleva.
 - **Fuente:** usa `next/font/google` con los pesos 300, 400, 500 y 600 en lugar del `@import` de Google Fonts. Asigna su variable a `--font-sans`.
-- **framer-motion:** el bloque CSS no lo cubre. Envuelve la página en `<MotionConfig reducedMotion="user">` desde un componente cliente. El carrusel consulta `useReducedMotion()`.
-- **Componentes base:** viven en `components/ui/` (`Button`, `IconButton`, `Field`, `Card`, `PhotoFrame`, `SectionHeading`, `Alert`). Sustituyen a `.btn-primary`, `.btn-secondary` y `.card`. Se conservan `.container-custom` y `.section-padding`.
+- **framer-motion:** el bloque CSS no lo cubre. Envuelve la página en `<MotionConfig reducedMotion="user">` desde un componente cliente.
+- **Componentes base:** viven en `components/ui/` (`Button`, `IconButton`, `Field`, `Card`, `PhotoFrame`, `SectionHeading`, `Alert`, `Tabs`). Sustituyen a `.btn-primary`, `.btn-secondary` y `.card`. Se conservan `.container-custom` y `.section-padding`.
+- **EmailJS:** el formulario lee `NEXT_PUBLIC_EMAILJS_SERVICE_ID`, `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID` y `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY`. En local van en `.env.local` (`.env.example` es la plantilla). En producción se definen en el hosting antes del build, porque Next las incluye al compilar.
 
 **Agregar un token:** 1) confirma que ninguno existente sirve; 2) agrégalo a `@theme` y a la tabla 3.2; 3) calcula su contraste y agrégalo a 3.4; 4) anótalo en el changelog.
 
 ## 8. Auditoría y deuda actual
 
-Estado al cerrar la fase 3. **Resuelto** indica la fase; **Parcial** dice qué falta. La columna "Dónde" conserva las líneas del código auditado (commit `549d6361`).
+Estado al cerrar la fase 4. **Resuelto** indica la fase; **Parcial** dice qué falta. La columna "Dónde" conserva las líneas del código auditado (commit `549d6361`).
 
 ### Alta
 
 | # | Problema | Dónde | Estado |
 |---|---|---|---|
-| A1 | El formulario no puede enviar: usa `window.emailjs` y nada lo carga. `@emailjs/browser` está instalado, pero no se importa | `components/Contact.tsx:25,42` | Pendiente |
+| A1 | El formulario no puede enviar: usa `window.emailjs` y nada lo carga. `@emailjs/browser` está instalado, pero no se importa | `components/Contact.tsx:25,42` | Resuelto (fase 4). Falta probar un envío real y definir las variables en producción |
 | A2 | Icono del menú móvil negro sobre azul (1.35 a 2.64), de 24×24 px y sin nombre accesible | `components/Navbar.tsx:65-70` | Resuelto (fase 2) |
-| A3 | Campos sin label | `components/Contact.tsx:102-156` | Pendiente |
-| A4 | Contraste insuficiente: placeholder 3.98; borde de input 1.47; naranja en card 3.47 y en hover 2.52; hover del footer 1.93 | `Contact.tsx`, `Certifications.tsx:114-116`, `Footer.tsx:65` | Parcial: resueltos el placeholder y el naranja en reposo. Faltan el borde de los inputs y los hover de Certifications y Footer |
-| A5 | Carrusel sin pausa, con puntos de 12 px sin nombre y texto encimado al de la imagen | `components/Services.tsx:43-101` | Resuelto (fase 3) |
+| A3 | Campos sin label | `components/Contact.tsx:102-156` | Resuelto (fase 4) |
+| A4 | Contraste insuficiente: placeholder 3.98; borde de input 1.47; naranja en card 3.47 y en hover 2.52; hover del footer 1.93 | `Contact.tsx`, `Certifications.tsx:114-116`, `Footer.tsx:65` | Resuelto (fases 1 y 4) |
+| A5 | Carrusel sin pausa, con puntos de 12 px sin nombre y texto encimado al de la imagen | `components/Services.tsx:43-101` | Resuelto (fase 3). El carrusel ya no existe desde la 2.1.0 |
 
 ### Media
 
 | # | Problema | Dónde | Estado |
 |---|---|---|---|
 | M1 | `#announcements` no existe como `id` | `Navbar.tsx:14`, `Announcements.tsx:9` | Resuelto (fase 2) |
-| M2 | Botones con 3 radios y 2 pesos | `globals.css:25`, `Navbar.tsx:57,90`, `Announcements.tsx:56` | Parcial: faltan About y Contact |
-| M3 | Cinco tratamientos de card | `Values`, `About`, `Announcements`, `Certifications`, `Contact` | Parcial: faltan About, Certifications y Contact |
+| M2 | Botones con 3 radios y 2 pesos | `globals.css:25`, `Navbar.tsx:57,90`, `Announcements.tsx:56` | Resuelto (fases 2 a 4) |
+| M3 | Cinco tratamientos de card | `Values`, `About`, `Announcements`, `Certifications`, `Contact` | Resuelto (fases 3 y 4) |
 | M4 | Valores es un párrafo centrado de 702 px de alto (1280 px de ancho) y 832 px (móvil) | `components/Values.tsx:21` | Resuelto (fase 3) |
 | M5 | A 768 px un enlace del menú se parte en 3 líneas | `components/Navbar.tsx:45` | Resuelto (fase 2) |
-| M6 | No se respeta `prefers-reduced-motion` | Todos los componentes animados | Parcial: resuelto con `MotionConfig`, CSS y carrusel. Falta el spinner de Contact, que debe usar `Button` |
-| M7 | Antetítulos como `h3` antes del `h2` | `Services`, `Announcements`, `About`, `Certifications`, `Contact` | Parcial: faltan About, Certifications y Contact |
-| M8 | Enlaces de unos 24 px de alto | `Navbar.tsx`, `Footer.tsx` | Parcial: falta Footer |
-| M9 | Enlace de Facebook sin nombre accesible | `components/Footer.tsx:41-48` | Pendiente |
-| M10 | El logo se pierde sobre azul | `Navbar.tsx:35`, `Footer.tsx:29` | Parcial: falta Footer |
-| M11 | El resultado del envío no se anuncia a lectores de pantalla y desaparece a los 5 s, aun si es error | `Contact.tsx:68,177-189` | Pendiente |
+| M6 | No se respeta `prefers-reduced-motion` | Todos los componentes animados | Resuelto (fases 1 a 4) |
+| M7 | Antetítulos como `h3` antes del `h2` | `Services`, `Announcements`, `About`, `Certifications`, `Contact` | Resuelto (fases 3 y 4) |
+| M8 | Enlaces de unos 24 px de alto | `Navbar.tsx`, `Footer.tsx` | Resuelto (fases 2 y 4) |
+| M9 | Enlace de Facebook sin nombre accesible | `components/Footer.tsx:41-48` | Resuelto (fase 4) |
+| M10 | El logo se pierde sobre azul | `Navbar.tsx:35`, `Footer.tsx:29` | Resuelto (fases 2 y 4) |
+| M11 | El resultado del envío no se anuncia a lectores de pantalla y desaparece a los 5 s, aun si es error | `Contact.tsx:68,177-189` | Resuelto (fase 4) |
 
 ### Baja
 
 | # | Problema | Dónde | Estado |
 |---|---|---|---|
-| B1 | Código sin uso: `.btn-secondary`, 4 animaciones | `globals.css:28`, `tailwind.config.js:19` | Parcial: falta quitar `.btn-secondary` |
-| B2 | Imágenes sin uso: `CONSULTA`, `background-video`, `facebook`, `loyalty`, `mission`, `next`, `shared-vision` (todas `.png`) | `public/assets/` | Pendiente (requiere autorización) |
+| B1 | Código sin uso: `.btn-secondary`, 4 animaciones | `globals.css:28`, `tailwind.config.js:19` | Resuelto (fases 1 y 4) |
+| B2 | Imágenes sin uso: `CONSULTA`, `background-video`, `facebook`, `loyalty`, `mission`, `next`, `shared-vision` y, desde la 2.1.0, `slide-1` a `slide-6` (todas `.png`) | `public/assets/` | Pendiente (requiere autorización) |
 | B3 | `hover:bg-opacity-90` no existe en Tailwind 4 | `Navbar.tsx:90` | Resuelto (fase 2) |
 | B4 | Faltan `og-aseca.jpg` y `safari-pinned-tab.svg` | `app/layout.tsx:23,34,47` | Pendiente |
 | B5 | Los iconos del manifest apuntan a la raíz, no a `/favicon/`; `name` está vacío | `public/favicon/site.webmanifest` | Pendiente |
@@ -653,7 +708,6 @@ El mismo valor puede ir a tokens distintos según el fondo: revisa la columna "C
 | `hover:bg-gray-100` | Botón del navbar | `hover:bg-primary-hover` |
 | `border-gray-200` | Divisor | `border-border` |
 | `border-gray-300` | Input | `border-border-strong` |
-| `bg-gray-300` | Punto de carrusel | `bg-border-strong` |
 | `border-white/10` | Divisor del footer | `border-border-inverse` |
 | `focus:ring-accent focus:border-transparent` | Input | `focus:border-primary` + anillo global |
 | `bg-green-100 border-green-400 text-green-700` | Éxito | `bg-success-bg border-success text-success` |
@@ -666,7 +720,6 @@ El mismo valor puede ir a tokens distintos según el fondo: revisa la columna "C
 |---|---|---|
 | `text-4xl md:text-6xl lg:text-7xl` | `h1` | `text-4xl md:text-5xl lg:text-display` |
 | `text-4xl`, `text-3xl md:text-4xl` | `h2` de About y Announcements | `text-4xl md:text-5xl` |
-| `text-3xl` | Título de slide | `text-2xl` |
 | `font-bold` | Títulos | `font-medium` |
 | `font-semibold` | Botones | `font-medium` |
 | `leading-relaxed`, `leading-tight` | Todos | Eliminar: va en el token |
@@ -676,11 +729,10 @@ El mismo valor puede ir a tokens distintos según el fondo: revisa la columna "C
 | `rounded-full` | Botón de Announcements | Sin cambio |
 | `rounded-lg` | Cards de Values | `rounded-3xl` |
 | `rounded-3xl` | Card de Announcements | `rounded-4xl` |
-| `shadow-lg`, `shadow-xl`, `shadow-2xl` | Cards, imágenes y carrusel | Eliminar; cards sobre claro con `border border-border` |
+| `shadow-lg`, `shadow-xl`, `shadow-2xl` | Cards e imágenes | Eliminar; cards sobre claro con `border border-border` |
 | Sombra actual | Card del formulario | `shadow-raised` |
 | `py-10` (40 px) | Encabezado de Announcements | `py-8` |
 | `gap-8` | Grids de cards | `gap-6` |
-| `h-96 md:h-[500px]` | Carrusel | `aspect-[1200/628]` |
 | `h-64 md:h-[400px]` | Anuncio | `aspect-[1200/630]` |
 | `md:flex`, `md:hidden` y `768` en el resize | Navbar | `lg:flex`, `lg:hidden` y `1024` |
 | `min-h-screen` | Hero | `min-h-[calc(100svh-6.5rem)]` |
@@ -691,7 +743,6 @@ El mismo valor puede ir a tokens distintos según el fondo: revisa la columna "C
 | `duration: 0.7` y `0.8` | framer-motion | `0.6` |
 | Desplazamiento de entrada (`y`, `x`) | framer-motion | `16` |
 | `delay: index * 0.2` | Values | `index * 0.1`, tope `0.3` |
-| `duration-1000` | Carrusel | `duration-600` |
 
 ### 9.3 De la versión 1.0.0 a la 2.0.0
 
@@ -712,7 +763,7 @@ El mismo valor puede ir a tokens distintos según el fondo: revisa la columna "C
 | Hero | A sangre, overlay uniforme | En marco, overlay en degradado desde `lg` |
 | Imagen de Values | Fondo con overlay | Panel con overlay y encabezado; cards debajo |
 | Anuncio | Card blanca | Panel azul |
-| Carrusel | `max-w-4xl` | `max-w-5xl` |
+| Catálogo | Carrusel de imágenes, `max-w-4xl` | Pestañas con texto real, `max-w-7xl` (2.1.0) |
 
 ### 9.4 Orden de trabajo
 
@@ -726,6 +777,7 @@ El mismo valor puede ir a tokens distintos según el fondo: revisa la columna "C
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 2.1.0 | 2026-12-28 | Catálogo de Services: el carrusel de imágenes pasa a pestañas con texto real. Componente Tabs (4.12) y cinco colores exclusivos del catálogo. Se quitan las reglas del carrusel |
 | 2.0.0 | 2026-12-28 | Rediseño premium: fotografía en marcos grandes, píldoras, superficies planas, títulos en peso 500, rojo escaso y navbar blanco fijo. Sin cambios de paleta ni de contenido |
 | 1.0.0 | 2026-12-28 | Primera versión, basada en la auditoría del commit `549d6361` |
 
