@@ -1,64 +1,45 @@
-'use client'
-
-import { motion } from 'framer-motion'
-import Image from 'next/image'
-import Link from 'next/link'
+import Reveal from './Reveal'
+import Button from './ui/Button'
+import Card, { CardText } from './ui/Card'
+import PhotoFrame from './ui/PhotoFrame'
+import SectionHeading from './ui/SectionHeading'
 
 const Announcements = () => {
   return (
-    <section id="announcements" className="section-padding bg-gray-50">
-      <div className="container-custom flex justify-center">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: true }}
-          className="bg-white rounded-3xl shadow-2xl overflow-hidden max-w-4xl w-full"
-        >
-          {/* Encabezado */}
-          <div className="text-center px-6 py-10">
-            <h3 className="text-accent font-semibold text-lg mb-2">
-              Últimas Noticias
-            </h3>
-            <h2 className="text-3xl md:text-4xl font-bold text-primary mb-4">
-              Anuncio Destacado
-            </h2>
-            <p className="text-gray-600 max-w-xl mx-auto">
-              Mantente al tanto de nuestras novedades, eventos y actualizaciones. ¡Entérate de lo último que estamos haciendo!
-            </p>
-          </div>
+    <section id="announcements" className="section-padding bg-bg">
+      <div className="container-custom">
+        <Reveal>
+          <SectionHeading eyebrow="Últimas Noticias" title="Anuncio Destacado" />
+        </Reveal>
 
-          {/* Imagen con object-contain */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="relative h-64 md:h-[400px] w-full bg-white"
-          >
-            <Image
-              src="/assets/anuncio_ase_ca_lab.png"
-              alt="Anuncio ASE-CA LAB"
-              fill
-              className="object-contain"
-              priority
-            />
-          </motion.div>
+        <Reveal>
+          <Card variant="panel" className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-7">
+              <PhotoFrame
+                kind="graphic"
+                src="/assets/anuncio_ase_ca_lab.png"
+                alt="Anuncio ASE-CA LAB. Laboratorio de Pruebas Mecánicas, Asesoría y Capacitación. ¿Necesitas comprobar la calidad de tus cajas de cartón? ¡Nosotros te apoyamos! Ensayo ECT, ensayo BCT, ensayo FCT, caída libre, resistencia total, determinación de apilamiento, ensayo de tracción, sencillo, doble o triple corrugado y mucho más. Visítanos en: www.asecalab.com.mx. Mientras tú produces, nosotros vamos por tus muestras. Recolección de muestras dentro de la ciudad de Chihuahua."
+                width={1200}
+                height={630}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+              />
+            </div>
 
-
-
-          {/* CTA */}
-          <div className="px-6 py-8 text-center">
-            <Link
-              href="https://www.facebook.com/profile.php?id=100068220014623" // <- Reemplaza con tu URL real
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block bg-accent text-white font-semibold px-6 py-3 rounded-full hover:bg-accent/90 transition-colors"
-            >
-              Ve la última publicación en Facebook
-            </Link>
-          </div>
-        </motion.div>
+            <div className="lg:col-span-5">
+              <CardText variant="panel">
+                Mantente al tanto de nuestras novedades, eventos y actualizaciones. ¡Entérate de lo último que estamos haciendo!
+              </CardText>
+              <Button
+                href="https://www.facebook.com/profile.php?id=100068220014623"
+                target="_blank"
+                variant="inverse"
+                className="mt-6"
+              >
+                Ve la última publicación en Facebook
+              </Button>
+            </div>
+          </Card>
+        </Reveal>
       </div>
     </section>
   )

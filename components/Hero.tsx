@@ -19,8 +19,8 @@ const Hero = () => {
       <Image src="/assets/hero_section.jpg" alt="" fill sizes="100vw" className="object-cover" priority />
       <div className="hero-overlay absolute inset-0 z-0"></div>
 
-      {/* Desde lg el texto no pasa del 60 % del marco: ahí el overlay aún cubre al 80 % */}
-      <div className="relative z-10 w-full p-6 lg:w-3/5 lg:p-16 lg:pr-0">
+      {/* Desde lg el texto se alinea con el logo del navbar y no pasa del 60 % del marco: ahí el overlay aún cubre al 80 % */}
+      <div className="relative z-10 w-full p-6 lg:w-3/5 lg:py-16 lg:pr-0 lg:pl-[max(4rem,calc(50%-38rem))]">
         <motion.h1
           {...entrance()}
           className="text-balance text-4xl font-medium text-text-inverse md:text-5xl lg:text-display"

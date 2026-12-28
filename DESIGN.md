@@ -2,7 +2,7 @@
 
 Fuente de verdad de la UI.
 
-> **Estado:** este documento define el **objetivo**. El código todavía no usa estos tokens. Lo que falta está en la [sección 8](#8-auditoría-y-deuda-actual) y cómo migrarlo, en la [sección 9](#9-mapeo-de-migración). Si el código y este archivo difieren, manda este archivo.
+> **Estado:** este documento define el **objetivo**. Las fases 1 a 3 de la [sección 9.4](#94-orden-de-trabajo) están aplicadas: tokens, componentes base, Navbar, Hero, Values, Services y Announcements. Faltan About, Certifications, Contact y Footer (fase 4) y la revisión final (fase 5). El detalle está en la [sección 8](#8-auditoría-y-deuda-actual) y cómo migrarlo, en la [sección 9](#9-mapeo-de-migración). Si el código y este archivo difieren, manda este archivo.
 
 ## 1. Resumen
 
@@ -111,7 +111,7 @@ Reglas de color:
 
 - El texto del hero ocupa como máximo el 60 % izquierdo del marco. Fuera de esa zona el overlay baja y la foto se ve.
 - Debajo de texto, el overlay nunca baja del 80 %.
-- La foto de Values deja de llevar overlay, porque ya no tiene texto encima.
+- La imagen de Values es un fondo abstracto con el encabezado encima: lleva `primary` al 80 %, uniforme en todos los anchos.
 
 ### 3.3 Azul del logo
 
@@ -355,12 +355,15 @@ No hay más sombras. Sobre claro, las cards se separan con `border`; sobre azul,
 **Hero**
 - La foto actual va en un marco grande: margen de 8 px (16 px desde `md`), radio de 24 px (32 px desde `md`), alto mínimo `min-h-[calc(100svh-6.5rem)]`.
 - Texto alineado a la izquierda y abajo, con padding de 24 px (64 px desde `lg`) y el overlay de la sección 3.2.
+- Desde `lg`, el borde izquierdo del texto se alinea con el logo del navbar, con 64 px de padding como mínimo: `lg:pl-[max(4rem,calc(50%-38rem))]`. El texto no pasa del 60 % del marco.
 - `h1` en `text-inverse`; subtítulo `text-xl md:text-2xl`, 400, en `text-inverse-muted`; un botón `primary` `lg`.
 - La foto es decorativa: `alt=""`.
 - ❌ Texto con degradado.
 
 **Values**
-- La foto deja de ser fondo y pasa a marco de foto `aspect-[4/3] md:aspect-[21/9]`, a todo el contenedor, entre el encabezado y las cards.
+- `background.jpg` es un fondo abstracto, no una fotografía. Va como fondo de una card `panel` de 32 px de radio, con overlay `primary` al 80 %, proporción `aspect-video md:aspect-[4/1]` y `on-inverse`.
+- El encabezado va dentro del panel, en versión sobre azul. Su título es "Misión, Visión, Valores", el mismo texto del menú. Las cards van debajo, sobre blanco.
+- Si algún día se cambia por una fotografía, va en marco de foto sin overlay y con el encabezado fuera.
 - Misión y Visión: dos cards `feature` lado a lado desde `md`.
 - Valores: `<dl>` de 1, 2 y 3 columnas. Cada concepto lleva una línea superior `border` y 24 px de padding arriba; sin card.
 
@@ -373,9 +376,10 @@ No hay más sombras. Sobre claro, las cards se separan con `border`; sobre azul,
 - Los slides ocultos llevan `aria-hidden="true"`.
 
 **Announcements**
-- Card `panel` azul dentro de una sección blanca. Desde `lg`, dos columnas: imagen (7/12) y texto (5/12); antes, imagen arriba.
+- Encabezado arriba, fuera del panel y sobre blanco: antetítulo en `accent` y `h2` en `primary`.
+- Debajo, card `panel` azul dentro de una sección blanca. Desde `lg`, dos columnas: imagen (7/12) y texto (5/12); antes, imagen arriba.
 - La imagen se ve completa, con su proporción original y radio de 24 px.
-- Antetítulo en `highlight` si va dentro del panel. Botón `inverse`.
+- El párrafo y el botón `inverse` van dentro del panel.
 
 **About**
 - Fondo `bg-subtle`. Texto y medios en dos columnas desde `lg`, con 48 px de separación. Las imágenes van en marco de foto.
@@ -558,7 +562,7 @@ Tailwind 4 define los tokens en CSS con `@theme`, en `app/globals.css`. Cada `--
 Notas:
 - **Nombres:** los tokens de texto generan clases como `text-text-muted` y `text-text-inverse`. Es intencional.
 - **`tailwind.config.js`:** hoy define los colores y se carga con `@config`. Al migrar se quitan **ambos**, para que no haya dos fuentes de verdad. El naranja `accent_2` deja de existir ahí.
-- **Focus sobre azul o foto:** agrega `on-inverse` al contenedor (Hero, panel del anuncio, Certifications, Footer). El navbar es blanco y no la lleva.
+- **Focus sobre azul o foto:** agrega `on-inverse` al contenedor (Hero, panel de Values, panel del anuncio, Certifications, Footer). El navbar es blanco y no la lleva.
 - **Fuente:** usa `next/font/google` con los pesos 300, 400, 500 y 600 en lugar del `@import` de Google Fonts. Asigna su variable a `--font-sans`.
 - **framer-motion:** el bloque CSS no lo cubre. Envuelve la página en `<MotionConfig reducedMotion="user">` desde un componente cliente. El carrusel consulta `useReducedMotion()`.
 - **Componentes base:** viven en `components/ui/` (`Button`, `IconButton`, `Field`, `Card`, `PhotoFrame`, `SectionHeading`, `Alert`). Sustituyen a `.btn-primary`, `.btn-secondary` y `.card`. Se conservan `.container-custom` y `.section-padding`.
@@ -567,47 +571,47 @@ Notas:
 
 ## 8. Auditoría y deuda actual
 
-Todo está pendiente.
+Estado al cerrar la fase 3. **Resuelto** indica la fase; **Parcial** dice qué falta. La columna "Dónde" conserva las líneas del código auditado (commit `549d6361`).
 
 ### Alta
 
-| # | Problema | Dónde |
-|---|---|---|
-| A1 | El formulario no puede enviar: usa `window.emailjs` y nada lo carga. `@emailjs/browser` está instalado, pero no se importa | `components/Contact.tsx:25,42` |
-| A2 | Icono del menú móvil negro sobre azul (1.35 a 2.64), de 24×24 px y sin nombre accesible | `components/Navbar.tsx:65-70` |
-| A3 | Campos sin label | `components/Contact.tsx:102-156` |
-| A4 | Contraste insuficiente: placeholder 3.98; borde de input 1.47; naranja en card 3.47 y en hover 2.52; hover del footer 1.93 | `Contact.tsx`, `Certifications.tsx:114-116`, `Footer.tsx:65` |
-| A5 | Carrusel sin pausa, con puntos de 12 px sin nombre y texto encimado al de la imagen | `components/Services.tsx:43-101` |
+| # | Problema | Dónde | Estado |
+|---|---|---|---|
+| A1 | El formulario no puede enviar: usa `window.emailjs` y nada lo carga. `@emailjs/browser` está instalado, pero no se importa | `components/Contact.tsx:25,42` | Pendiente |
+| A2 | Icono del menú móvil negro sobre azul (1.35 a 2.64), de 24×24 px y sin nombre accesible | `components/Navbar.tsx:65-70` | Resuelto (fase 2) |
+| A3 | Campos sin label | `components/Contact.tsx:102-156` | Pendiente |
+| A4 | Contraste insuficiente: placeholder 3.98; borde de input 1.47; naranja en card 3.47 y en hover 2.52; hover del footer 1.93 | `Contact.tsx`, `Certifications.tsx:114-116`, `Footer.tsx:65` | Parcial: resueltos el placeholder y el naranja en reposo. Faltan el borde de los inputs y los hover de Certifications y Footer |
+| A5 | Carrusel sin pausa, con puntos de 12 px sin nombre y texto encimado al de la imagen | `components/Services.tsx:43-101` | Resuelto (fase 3) |
 
 ### Media
 
-| # | Problema | Dónde |
-|---|---|---|
-| M1 | `#announcements` no existe como `id` | `Navbar.tsx:14`, `Announcements.tsx:9` |
-| M2 | Botones con 3 radios y 2 pesos | `globals.css:25`, `Navbar.tsx:57,90`, `Announcements.tsx:56` |
-| M3 | Cinco tratamientos de card | `Values`, `About`, `Announcements`, `Certifications`, `Contact` |
-| M4 | Valores es un párrafo centrado de 702 px de alto (1280 px de ancho) y 832 px (móvil) | `components/Values.tsx:21` |
-| M5 | A 768 px un enlace del menú se parte en 3 líneas | `components/Navbar.tsx:45` |
-| M6 | No se respeta `prefers-reduced-motion` | Todos los componentes animados |
-| M7 | Antetítulos como `h3` antes del `h2` | `Services`, `Announcements`, `About`, `Certifications`, `Contact` |
-| M8 | Enlaces de unos 24 px de alto | `Navbar.tsx`, `Footer.tsx` |
-| M9 | Enlace de Facebook sin nombre accesible | `components/Footer.tsx:41-48` |
-| M10 | El logo se pierde sobre azul | `Navbar.tsx:35`, `Footer.tsx:29` |
-| M11 | El resultado del envío no se anuncia a lectores de pantalla y desaparece a los 5 s, aun si es error | `Contact.tsx:68,177-189` |
+| # | Problema | Dónde | Estado |
+|---|---|---|---|
+| M1 | `#announcements` no existe como `id` | `Navbar.tsx:14`, `Announcements.tsx:9` | Resuelto (fase 2) |
+| M2 | Botones con 3 radios y 2 pesos | `globals.css:25`, `Navbar.tsx:57,90`, `Announcements.tsx:56` | Parcial: faltan About y Contact |
+| M3 | Cinco tratamientos de card | `Values`, `About`, `Announcements`, `Certifications`, `Contact` | Parcial: faltan About, Certifications y Contact |
+| M4 | Valores es un párrafo centrado de 702 px de alto (1280 px de ancho) y 832 px (móvil) | `components/Values.tsx:21` | Resuelto (fase 3) |
+| M5 | A 768 px un enlace del menú se parte en 3 líneas | `components/Navbar.tsx:45` | Resuelto (fase 2) |
+| M6 | No se respeta `prefers-reduced-motion` | Todos los componentes animados | Parcial: resuelto con `MotionConfig`, CSS y carrusel. Falta el spinner de Contact, que debe usar `Button` |
+| M7 | Antetítulos como `h3` antes del `h2` | `Services`, `Announcements`, `About`, `Certifications`, `Contact` | Parcial: faltan About, Certifications y Contact |
+| M8 | Enlaces de unos 24 px de alto | `Navbar.tsx`, `Footer.tsx` | Parcial: falta Footer |
+| M9 | Enlace de Facebook sin nombre accesible | `components/Footer.tsx:41-48` | Pendiente |
+| M10 | El logo se pierde sobre azul | `Navbar.tsx:35`, `Footer.tsx:29` | Parcial: falta Footer |
+| M11 | El resultado del envío no se anuncia a lectores de pantalla y desaparece a los 5 s, aun si es error | `Contact.tsx:68,177-189` | Pendiente |
 
 ### Baja
 
-| # | Problema | Dónde |
-|---|---|---|
-| B1 | Código sin uso: `.btn-secondary`, 4 animaciones | `globals.css:28`, `tailwind.config.js:19` |
-| B2 | Imágenes sin uso: `CONSULTA`, `background-video`, `facebook`, `loyalty`, `mission`, `next`, `shared-vision` (todas `.png`) | `public/assets/` |
-| B3 | `hover:bg-opacity-90` no existe en Tailwind 4 | `Navbar.tsx:90` |
-| B4 | Faltan `og-aseca.jpg` y `safari-pinned-tab.svg` | `app/layout.tsx:23,34,47` |
-| B5 | Los iconos del manifest apuntan a la raíz, no a `/favicon/`; `name` está vacío | `public/favicon/site.webmanifest` |
-| B6 | `#1E3A44` aparece como "azul corporativo" | `app/layout.tsx:48` |
-| B7 | Se cargan 8 pesos de Poppins y se usan 4 | `app/globals.css:1` |
-| B8 | `quejas-sugerencias.html` es del sitio anterior, sin sus estilos ni scripts en el repo. Fuera de este sistema | raíz |
-| B9 | `.next/` está versionado | `.gitignore` |
+| # | Problema | Dónde | Estado |
+|---|---|---|---|
+| B1 | Código sin uso: `.btn-secondary`, 4 animaciones | `globals.css:28`, `tailwind.config.js:19` | Parcial: falta quitar `.btn-secondary` |
+| B2 | Imágenes sin uso: `CONSULTA`, `background-video`, `facebook`, `loyalty`, `mission`, `next`, `shared-vision` (todas `.png`) | `public/assets/` | Pendiente (requiere autorización) |
+| B3 | `hover:bg-opacity-90` no existe en Tailwind 4 | `Navbar.tsx:90` | Resuelto (fase 2) |
+| B4 | Faltan `og-aseca.jpg` y `safari-pinned-tab.svg` | `app/layout.tsx:23,34,47` | Pendiente |
+| B5 | Los iconos del manifest apuntan a la raíz, no a `/favicon/`; `name` está vacío | `public/favicon/site.webmanifest` | Pendiente |
+| B6 | `#1E3A44` aparece como "azul corporativo" | `app/layout.tsx:48` | Pendiente |
+| B7 | Se cargan 8 pesos de Poppins y se usan 4 | `app/globals.css:1` | Resuelto (fase 1) |
+| B8 | `quejas-sugerencias.html` es del sitio anterior, sin sus estilos ni scripts en el repo. Fuera de este sistema | raíz | Pendiente |
+| B9 | `.next/` está versionado | `.gitignore` | Pendiente |
 
 ## 9. Mapeo de migración
 
@@ -632,7 +636,7 @@ El mismo valor puede ir a tokens distintos según el fondo: revisa la columna "C
 | `hover:text-accent` | Menú móvil | `hover:bg-primary-subtle` |
 | `text-white` | Sobre azul o rojo | `text-text-inverse` |
 | `text-white` | Enlaces del navbar | `text-primary` |
-| `text-white` | Encabezado de Values, si iba sobre la foto | `text-primary` en título, `text-text-muted` en párrafo |
+| `text-white` | Encabezado de Values, sobre el panel | `text-text-inverse` |
 | `text-white/90`, `/80`, `/70` | Sobre azul | `text-text-inverse-muted` |
 | `hover:text-white/80` | Navbar | `hover:bg-primary-subtle` |
 | `text-black` | Botón del navbar | `text-text-inverse` |
@@ -706,7 +710,7 @@ El mismo valor puede ir a tokens distintos según el fondo: revisa la columna "C
 | Sección desde `lg` | 96 px | 120 px |
 | Navbar | Texto blanco sobre la foto, logo en círculo | Barra blanca fija, logo sin círculo |
 | Hero | A sangre, overlay uniforme | En marco, overlay en degradado desde `lg` |
-| Foto de Values | Fondo con overlay | Marco de foto sin overlay |
+| Imagen de Values | Fondo con overlay | Panel con overlay y encabezado; cards debajo |
 | Anuncio | Card blanca | Panel azul |
 | Carrusel | `max-w-4xl` | `max-w-5xl` |
 
@@ -732,7 +736,7 @@ El mismo valor puede ir a tokens distintos según el fondo: revisa la columna "C
 **Propuesto en 2.0.0 y abierto a revisión:**
 - Limitar el botón rojo al hero y al envío del formulario.
 - Navbar blanco fijo en lugar de transparente sobre la foto.
-- Foto de Values como marco en lugar de fondo.
+- Imagen de Values como panel del encabezado en lugar de fondo de toda la sección.
 - Anuncio en panel azul.
 - Encabezados alineados a la izquierda.
 
